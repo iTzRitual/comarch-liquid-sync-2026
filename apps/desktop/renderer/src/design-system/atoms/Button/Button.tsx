@@ -22,6 +22,7 @@ const button = cva(
         primary: 'bg-interactive-primary text-interactive-primary-fg hover:bg-interactive-primary/90',
         outline: 'border border-border bg-surface-base text-text-primary hover:bg-surface-muted',
         ghost: 'text-text-primary hover:bg-surface-muted',
+        destructive: 'bg-feedback-error text-surface-base hover:bg-feedback-error/90',
       },
       size: {
         md: 'h-10 px-4 text-[14px] leading-5',

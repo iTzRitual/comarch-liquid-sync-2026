@@ -1,18 +1,17 @@
 import React, { createContext, useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import api, { call } from './api.js';
-import { Toaster } from '@/components/ui/sonner';
-import TopBar from './components/TopBar.jsx';
-import Sidebar from './components/Sidebar.jsx';
-import ShopForm from './components/ShopForm.jsx';
-import ShopExport from './components/ShopExport.jsx';
-import ShopImport from './components/ShopImport.jsx';
-import TemplateUnlock from './components/TemplateUnlock.jsx';
-import EmptyState from './components/EmptyState.jsx';
+import { Toaster } from './design-system/organisms/Toaster';
 import {
   HubAppScreen,
+  LoadingAppScreen,
   OnboardingAppScreen,
   SelectTemplateAppScreen,
+  ShopExportAppScreen,
+  ShopImportAppScreen,
+  ShopLoginAppScreen,
+  TemplateUnlockAppScreen,
+  WelcomeAppScreen,
 } from './components/AppScreens.jsx';
 
 // Exported so Storybook (the design gallery) can inject a mock context without
@@ -114,28 +113,10 @@ export default function App() {
 }
 
 function AppLayout() {
-  const { route } = useApp();
-  const modern = route.view === 'templates' || route.view === 'sync'
-    || (route.view === 'shopForm' && !route.editing);
-
-  if (modern) {
-    return (
-      <div className="relative h-screen overflow-hidden">
-        <div className="drag-region pointer-events-none absolute left-0 top-0 z-50 h-10 w-80" aria-hidden="true" />
-        <MainContent />
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <TopBar />
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar />
-        <main className="flex-1 overflow-hidden">
-          <MainContent />
-        </main>
-      </div>
+   return (
+    <div className="relative h-screen overflow-hidden bg-surface-app">
+      <div className="drag-region pointer-events-none absolute left-0 top-0 z-50 h-10 w-80" aria-hidden="true" />
+      <MainContent />
     </div>
   );
 }
@@ -144,14 +125,14 @@ function MainContent() {
   const { route } = useApp();
   switch (route.view) {
     case 'shopForm': return route.editing
-      ? <ShopForm editing={route.editing} />
+      ? <ShopLoginAppScreen shop={route.editing} />
       : <OnboardingAppScreen />;
-    case 'shopExport': return <ShopExport />;
-    case 'shopImport': return <ShopImport />;
+    case 'shopExport': return <ShopExportAppScreen />;
+    case 'shopImport': return <ShopImportAppScreen />;
     case 'templates': return <SelectTemplateAppScreen />;
-    case 'unlock': return <TemplateUnlock template={route.template} />;
+    case 'unlock': return <TemplateUnlockAppScreen template={route.template} />;
     case 'sync': return <HubAppScreen />;
-    case 'welcome': return <EmptyState />;
-    default: return <EmptyState loading />;
+    case 'welcome': return <WelcomeAppScreen />;
+    default: return <LoadingAppScreen />;
   }
 }

@@ -1,7 +1,7 @@
 // The Electron main process. Sets up the data directory, creates the window +
 // tray icon, bridges IPC to the controller, and forwards events to the UI.
 
-import { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, session, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, Tray, Menu, nativeImage, session, dialog, nativeTheme } from 'electron';
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,7 +79,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: 'Liquid Flow',
-    backgroundColor: '#0b0b0c',
+    backgroundColor: '#f0f0f0',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
     icon: path.join(ROOT, 'assets', 'icon.png'),
     webPreferences: {
@@ -206,6 +206,7 @@ function registerIpc(ctrl) {
 }
 
 app.whenReady().then(async () => {
+  nativeTheme.themeSource = 'light';
   // A strict CSP policy in production (the renderer only talks over IPC).
   if (!DEV) {
     session.defaultSession.webRequest.onHeadersReceived((details, cb) => {

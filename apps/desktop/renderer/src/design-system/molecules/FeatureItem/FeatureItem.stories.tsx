@@ -22,6 +22,7 @@ export const LiveLogging: Story = {
 };
 
 export const List: Story = {
+  args: LiveLogging.args,
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <FeatureItem icon={Zap} title="Live Logging" description="Podgląd procesów w czasie rzeczywistym." />

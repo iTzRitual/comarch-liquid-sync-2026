@@ -14,6 +14,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const WithHint: Story = {
+  args: { label: 'Nazwa sklepu', children: null },
   render: () => (
     <FormField label="Nazwa sklepu" htmlFor="name" hint="Wprowadź dowolną nazwę dla lokalnej konfiguracji.">
       <Input id="name" placeholder="MójSklep" />
@@ -22,6 +23,7 @@ export const WithHint: Story = {
 };
 
 export const WithError: Story = {
+  args: { label: 'Url', children: null },
   render: () => (
     <FormField label="Url" htmlFor="url" error="Adres musi zaczynać się od https://">
       <Input id="url" defaultValue="sklep.pl" />

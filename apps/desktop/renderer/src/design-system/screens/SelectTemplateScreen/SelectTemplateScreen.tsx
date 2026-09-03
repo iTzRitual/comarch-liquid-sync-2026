@@ -31,6 +31,7 @@ export interface SelectTemplateScreenProps {
   defaultSidebarCollapsed?: boolean;
   /** localStorage key the rail width is remembered under; omit to keep it in-memory. */
   sidebarStorageKey?: string;
+  sidebarFooter?: React.ReactNode;
   onSelectShop?: (shop: SidebarShop) => void;
   onAddShop?: () => void;
   onSelectTemplate?: (template: Template) => void;
@@ -44,6 +45,7 @@ export function SelectTemplateScreen({
   labels,
   defaultSidebarCollapsed = false,
   sidebarStorageKey,
+  sidebarFooter,
   onSelectShop,
   onAddShop,
   onSelectTemplate,
@@ -71,6 +73,7 @@ export function SelectTemplateScreen({
           addLabel={labels.addShop}
           collapseLabel={labels.collapseSidebar}
           emptyLabel={labels.emptyShops}
+          footer={sidebarFooter}
           // Reserve the top strip so window controls (macOS traffic lights) don't
           // overlap the shop-rail label when the screen is inside WindowChrome.
           className="pt-12"

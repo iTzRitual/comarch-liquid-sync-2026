@@ -16,6 +16,7 @@ const badge = cva(
         success: 'bg-feedback-success text-surface-base',
         successSoft: 'border border-feedback-success text-feedback-success',
         warning: 'bg-feedback-warning text-surface-base',
+        error: 'bg-feedback-error text-surface-base',
       },
     },
     defaultVariants: { variant: 'neutral' },

@@ -47,6 +47,7 @@ export interface HubScreenProps {
   defaultSidebarCollapsed?: boolean;
   /** localStorage key the rail width is remembered under; omit to keep it in-memory. */
   sidebarStorageKey?: string;
+  sidebarFooter?: React.ReactNode;
   progressSlot?: React.ReactNode;
   conflictsSlot?: React.ReactNode;
   gitSlot?: React.ReactNode;
@@ -78,6 +79,7 @@ export function HubScreen({
   labels,
   defaultSidebarCollapsed = false,
   sidebarStorageKey,
+  sidebarFooter,
   progressSlot,
   conflictsSlot,
   gitSlot,
@@ -110,6 +112,7 @@ export function HubScreen({
           addLabel={labels.addShop}
           collapseLabel={labels.collapseSidebar}
           emptyLabel={labels.emptyShops}
+          footer={sidebarFooter}
           // Reserve the top strip so window controls (macOS traffic lights) don't
           // overlap the shop-rail label when the screen is inside WindowChrome.
           className="pt-12"

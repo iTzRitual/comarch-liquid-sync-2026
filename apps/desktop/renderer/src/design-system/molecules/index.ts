@@ -6,3 +6,5 @@ export * from './SwitchField';
 export * from './LogRow';
 export * from './FileTreeRow';
 export * from './Tabs';
+export * from './ProgressBar';
+export * from './Dialog';

@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Feed: Story = {
+  args: { time: '12:03:21', message: 'Plik został zmieniony' },
   render: () => (
     <div>
       <LogRow time="12:03:21" tone="success" message="Plik został zmieniony - layout.css" />

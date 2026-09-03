@@ -3,11 +3,16 @@ import { useApp } from '../App.jsx';
 import { OnboardingScreen } from '../design-system/screens/OnboardingScreen';
 import { SelectTemplateScreen } from '../design-system/screens/SelectTemplateScreen';
 import { HubScreen } from '../design-system/screens/HubScreen';
-import { Zap, Shuffle, PackageSearch, Download, Upload } from '../design-system/foundations/icons';
-import ConfirmButton from './ConfirmButton.jsx';
-import ConflictsPanel from './ConflictsPanel.jsx';
-import GitPanel from './GitPanel.jsx';
-import ProgressBar from './ProgressBar.jsx';
+import {
+  LoadingScreen, ShopExportScreen, ShopImportScreen, ShopLoginScreen,
+  TemplateUnlockScreen, WelcomeScreen,
+} from '../design-system/screens/UtilityScreens';
+import { AppSidebarActions } from '../design-system/organisms/AppSidebarActions';
+import { ConflictPanel } from '../design-system/organisms/ConflictPanel';
+import { GitPanel } from '../design-system/organisms/GitPanel';
+import { ProgressBar } from '../design-system/molecules/ProgressBar';
+import { Zap, Shuffle, PackageSearch } from '../design-system/foundations/icons';
+import { fmt } from '../api.js';
 
 function useShopNavigation() {
   const {
@@ -35,6 +40,112 @@ function useShopNavigation() {
 
     navigate('shopForm', { editing: shop });
   }, [api, call, currentShop, currentTemplate, navigate, refreshShops, setCurrentTemplate]);
+}
+
+function useSidebar() {
+  const { t, shops, currentShop, languages, language, changeLanguage, api, call, navigate } = useApp();
+  const openShop = useShopNavigation();
+  const disconnect = async () => {
+    await call(() => api.logout());
+    navigate('welcome');
+  };
+  return {
+    shops,
+    currentShopId: currentShop?.Id,
+    sidebarLabels: {
+      shops: t.Shops,
+      addShop: t.ShopAdd,
+      collapseSidebar: t.CollapseSidebar,
+      resizeSidebar: t.ResizeSidebar,
+      emptyShops: t.NoShopsAddFirst,
+    },
+    sidebarStorageKey: 'liquidflow.sidebar.width',
+    onSelectShop: openShop,
+    onAddShop: () => navigate('shopForm', { editing: null }),
+    sidebarFooter: (
+      <AppSidebarActions
+        languages={languages}
+        language={language}
+        languageLabel={t.Language}
+        importLabel={t.ShareImport}
+        exportLabel={t.ShareExport}
+        disconnectLabel={t.Disconnect}
+        canExport={shops.length > 0}
+        connected={Boolean(currentShop)}
+        onLanguageChange={changeLanguage}
+        onImport={() => navigate('shopImport')}
+        onExport={() => navigate('shopExport')}
+        onDisconnect={disconnect}
+      />
+    ),
+  };
+}
+
+export function LoadingAppScreen() {
+  const { t } = useApp();
+  return <LoadingScreen label={t.Loading || 'Ładowanie…'} />;
+}
+
+export function WelcomeAppScreen() {
+  const { t, shops, navigate } = useApp();
+  const sidebar = useSidebar();
+  return <WelcomeScreen {...sidebar} title={t.AppName || 'Liquid Flow'} description={shops.length ? t.WelcomePickShop : t.WelcomeAddFirst} actionLabel={t.ShopAdd} onAction={() => navigate('shopForm', { editing: null })} />;
+}
+
+export function ShopLoginAppScreen({ shop }) {
+  const { t, api, call, refreshShops, navigate, setCurrentTemplate } = useApp();
+  const sidebar = useSidebar();
+  const submit = async ({ url, password, savePassword }) => {
+    await call(() => api.signInShop({ Name: shop.Name, Url: url, Password: password, SavePassword: savePassword }));
+    await refreshShops();
+    setCurrentTemplate(null);
+    navigate('templates');
+  };
+  const remove = async () => {
+    await call(() => api.removeShop(shop.Id));
+    await refreshShops();
+    navigate('welcome');
+  };
+  return <ShopLoginScreen {...sidebar} shop={shop} labels={{ title: shop.Name, description: t.ShopFormEditDesc, url: t.Url, password: t.Password, savePassword: t.SavePassword, submit: t.SignIn, cancel: t.Cancel, remove: t.Delete, confirmRemove: t.RemoveShopTitle, close: t.Close || t.Cancel }} onSubmit={submit} onCancel={() => navigate('welcome')} onRemove={remove} />;
+}
+
+export function TemplateUnlockAppScreen({ template }) {
+  const { t, api, call, navigate, setCurrentTemplate } = useApp();
+  const sidebar = useSidebar();
+  const submit = async ({ password, savePassword }) => {
+    const result = await call(() => api.unlockTemplate({ tplId: template.Id, Password: password, SavePassword: savePassword }));
+    setCurrentTemplate({ Id: result.Id, Name: result.Name });
+    navigate('sync');
+  };
+  return <TemplateUnlockScreen {...sidebar} template={template} labels={{ title: t.TemplatePassword, password: t.Password, savePassword: t.SavePassword, submit: t.SignIn, cancel: t.Cancel }} onSubmit={submit} onCancel={() => navigate('templates')} />;
+}
+
+export function ShopExportAppScreen() {
+  const { t, api, call, toast, navigate } = useApp();
+  const sidebar = useSidebar();
+  const exportShops = async ({ ids, passphrase }) => {
+    const result = await call(() => api.exportShops({ ids, passphrase }));
+    if (!result) return;
+    const saved = await call(() => api.saveExportFile({ json: result.json, defaultName: 'liquidflow-shops.lfshops' }));
+    if (saved && !saved.canceled) {
+      toast.success(fmt(t.ShareExportedTo, { count: result.count, path: saved.path }));
+      navigate('welcome');
+    }
+  };
+  return <ShopExportScreen {...sidebar} labels={{ title: t.ShareExportTitle, description: t.ShareExportDesc, shops: t.Shops, selectAll: t.SelectAll, clearAll: t.ClearAll, passphrase: t.SharePassphraseOptional, hint: t.SharePassphraseHint, submit: t.ShareExport, cancel: t.Cancel }} onExport={exportShops} onCancel={() => navigate('welcome')} />;
+}
+
+export function ShopImportAppScreen() {
+  const { t, api, call, toast, refreshShops, navigate } = useApp();
+  const sidebar = useSidebar();
+  const importShops = async (data) => {
+    const result = await call(() => api.importShops(data));
+    if (!result) return;
+    await refreshShops();
+    toast.success(fmt(t.ShareImportedResult, result));
+    navigate('welcome');
+  };
+  return <ShopImportScreen {...sidebar} labels={{ title: t.ShareImportTitle, description: t.ShareImportDesc, file: t.ShareFilePath, choose: t.ChooseFile, passphrase: t.SharePassphraseOptional, load: t.LoadPreview, shops: t.Shops, encrypted: t.Encrypted, exists: t.ShareExistsBadge, skip: t.ShareActionSkip, update: t.ShareActionUpdate, rename: t.ShareActionRename, submit: t.ShareImport, cancel: t.Cancel }} onChooseFile={() => call(() => api.readImportFile())} onPreview={(data) => call(() => api.importPreview(data))} onImport={importShops} onCancel={() => navigate('welcome')} />;
 }
 
 export function OnboardingAppScreen() {
@@ -97,6 +208,7 @@ export function SelectTemplateAppScreen() {
     t, shops, currentShop, api, call, navigate, setCurrentTemplate,
   } = useApp();
   const openShop = useShopNavigation();
+  const sidebar = useSidebar();
   const [templates, setTemplates] = useState(null);
   const [selectingId, setSelectingId] = useState(null);
 
@@ -143,6 +255,7 @@ export function SelectTemplateAppScreen() {
         emptyTemplates: templates === null ? t.Loading : t.NoTemplatesInShop,
       }}
       sidebarStorageKey="liquidflow.sidebar.width"
+      sidebarFooter={sidebar.sidebarFooter}
       onSelectShop={openShop}
       onAddShop={() => navigate('shopForm', { editing: null })}
       onSelectTemplate={selectTemplate}
@@ -164,41 +277,36 @@ function toneOf(color) {
   return 'neutral';
 }
 
-function ConflictActions() {
-  const { t, api, call, mismatches } = useApp();
-
-  return (
-    <div className="flex flex-col gap-2 py-2">
-      {mismatches.length > 0 && (
-        <div className="flex justify-end gap-2">
-          <ConfirmButton
-            variant="outline"
-            onConfirm={() => call(() => api.runCommand({ comm: 'downloadAll' }))}
-            confirmLabel={t.DownloadAll}
-          >
-            <Download className="h-4 w-4" /> {t.DownloadAll}
-          </ConfirmButton>
-          <ConfirmButton
-            variant="outline"
-            onConfirm={() => call(() => api.runCommand({ comm: 'uploadAll' }))}
-            confirmLabel={t.UploadAll}
-          >
-            <Upload className="h-4 w-4" /> {t.UploadAll}
-          </ConfirmButton>
-        </div>
-      )}
-      <ConflictsPanel />
-    </div>
-  );
-}
-
 export function HubAppScreen() {
   const {
-    t, shops, currentShop, currentTemplate, mismatches, log, progress,
+    t, shops, currentShop, currentTemplate, mismatches, log, git, progress,
     api, call, setMismatches, setLog, setGit, navigate,
   } = useApp();
   const openShop = useShopNavigation();
+  const sidebar = useSidebar();
   const [fileTree, setFileTree] = useState([]);
+  const [gitHistory, setGitHistory] = useState([]);
+  const [gitBranches, setGitBranches] = useState([]);
+  const [gitBusy, setGitBusy] = useState(false);
+
+  const loadGit = useCallback(async () => {
+    try {
+      const status = await api.git.status();
+      setGit(status);
+      if (status?.isRepo) {
+        const [history, branches] = await Promise.all([api.git.history(50), api.git.listBranches()]);
+        setGitHistory(history);
+        setGitBranches(branches);
+      } else {
+        setGitHistory([]);
+        setGitBranches([]);
+      }
+    } catch {
+      setGit(null);
+      setGitHistory([]);
+      setGitBranches([]);
+    }
+  }, [api, setGit]);
 
   const loadWorkspace = useCallback(async () => {
     const [nextMismatches, nextLog, nextTree] = await Promise.all([
@@ -209,8 +317,8 @@ export function HubAppScreen() {
     setMismatches(nextMismatches);
     setLog(nextLog.slice().reverse());
     setFileTree(nextTree);
-    try { setGit(await api.git.status()); } catch { /* Git is optional. */ }
-  }, [api, setGit, setLog, setMismatches]);
+    await loadGit();
+  }, [api, loadGit, setLog, setMismatches]);
 
   useEffect(() => {
     loadWorkspace();
@@ -219,6 +327,16 @@ export function HubAppScreen() {
   const refresh = async () => {
     await call(() => api.runCommand({ comm: 'refr' }));
     setFileTree(await api.getFileTree().catch(() => []));
+  };
+
+  const runGit = async (operation) => {
+    setGitBusy(true);
+    try {
+      await call(operation);
+      await loadGit();
+    } finally {
+      setGitBusy(false);
+    }
   };
 
   const logEntries = useMemo(() => log.map((entry) => ({
@@ -247,7 +365,7 @@ export function HubAppScreen() {
         expandSidebar: t.ExpandSidebar,
         resizeSidebar: t.ResizeSidebar,
         emptyShops: t.NoShopsAddFirst,
-        id: 'ID',
+        id: t.IdLabel,
         ok: t.NoConflicts,
         openFolder: t.OpenLocalFolder,
         openShop: t.OpenShop,
@@ -260,9 +378,16 @@ export function HubAppScreen() {
         placeholder: t.Empty,
       }}
       sidebarStorageKey="liquidflow.sidebar.width"
-      progressSlot={<ProgressBar progress={progress} />}
-      conflictsSlot={<ConflictActions />}
-      gitSlot={<GitPanel />}
+      sidebarFooter={sidebar.sidebarFooter}
+      progressSlot={progress && progress.phase !== 'ready' ? (
+        <ProgressBar
+          label={progress.phase === 'download' ? t.DownloadingFiles : t.CheckingMismatch}
+          done={progress.phase === 'download' && progress.state === 'progress' ? progress.done : undefined}
+          total={progress.phase === 'download' && progress.state === 'progress' ? progress.total : undefined}
+        />
+      ) : undefined}
+      conflictsSlot={<ConflictPanel mismatches={mismatches} labels={{ empty: t.AllSyncedNoConflicts, mismatch: t.FileMismatch, remoteMissing: t.FileRemoteMissing, localMissing: t.FileLocalMissing, preview: t.ActionPreviewShort, download: t.ActionDownloadShort, upload: t.ActionUploadShort, delete: t.Delete, downloadAll: t.DownloadAll, uploadAll: t.UploadAll, confirmTitle: t.Confirm, cancel: t.Cancel, close: t.Close, diffBinary: t.DiffBinary, diffTooLarge: t.DiffTooLarge, diffNoChanges: t.DiffNoChanges, diffSummary: t.DiffSummary, diffFold: t.DiffFold }} onPreview={(item) => call(() => api.previewConflict({ file: item.File, type: item.Type }))} onCommand={(command) => call(() => api.runCommand(command))} />}
+      gitSlot={<GitPanel status={git} history={gitHistory} branches={gitBranches} busy={gitBusy} labels={{ unavailable: t.GitUnavailable, installBefore: t.GitInstallHintPre, installAfter: t.GitInstallHintPost, title: t.VersioningBackups, description: t.VersioningDesc, enable: t.EnableVersioning, versions: t.Versions, uncommitted: t.UncommittedChanges, last: t.LastLabel, autoCommit: t.AutoCommit, autoCommitDescription: t.AutoCommitDesc, autoPush: t.AutoPush, autoPushDescription: t.AutoPushDesc, remote: t.RemoteRepoOrigin, remotePlaceholder: t.GitRemotePlaceholder, save: t.Save, checkpoint: t.GitCheckpoint, pull: t.GitPull, confirmPull: t.ConfirmPull, authHint: t.AuthHint, checkpointTitle: t.GitCheckpointTitle, checkpointMessage: t.GitCheckpointMessageField, cancel: t.Cancel, close: t.Close, history: t.VersionHistory, noCommits: t.NoCommits, restoreTitle: t.RestoreVersionQ, restoreDescription: t.RestoreVersionDesc, restore: t.Restore, branches: t.GitBranches, currentSuffix: t.GitCurrentSuffix, switchBranch: t.GitBranchSwitch, switchConfirm: t.ConfirmSwitchBranch, switchDiscardConfirm: t.GitSwitchDiscardConfirm, branchName: t.GitBranchNameField, createBranch: t.GitBranchCreate }} onEnable={() => runGit(() => api.git.enable())} onSettingsChange={(patch) => runGit(() => api.git.settings(patch))} onSaveRemote={(remote) => runGit(() => api.git.setRemote(remote))} onCheckpoint={(message) => runGit(() => api.git.checkpoint({ message }))} onPush={() => runGit(() => api.git.push())} onPull={() => runGit(() => api.git.pull())} onRestore={(hash) => runGit(() => api.git.restore(hash))} onCreateBranch={(name) => runGit(() => api.git.createBranch(name))} onSwitchBranch={(name, discard) => runGit(() => api.git.switchBranch(name, { discard }))} />}
       onSelectShop={openShop}
       onAddShop={() => navigate('shopForm', { editing: null })}
       onOpenFolder={() => api.openFolder()}

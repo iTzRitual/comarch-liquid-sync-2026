@@ -2,6 +2,8 @@ export * from './Button';
 export * from './Input';
 export * from './Label';
 export * from './Text';
+export * from './Checkbox';
+export * from './Select';
 export * from './Badge';
 export * from './StatusDot';
 export * from './Avatar';

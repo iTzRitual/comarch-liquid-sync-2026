@@ -8,3 +8,20 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root { color-scheme: light; }
+  html, body, #root { width: 100%; height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: hsl(var(--ds-color-surface-app));
+    color: hsl(var(--ds-color-text-primary));
+    font-family: var(--ds-font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  * { border-color: hsl(var(--ds-color-border-default)); }
+  button, a, input, select { touch-action: manipulation; }
+  .drag-region { -webkit-app-region: drag; }
+  .no-drag { -webkit-app-region: no-drag; }
+}

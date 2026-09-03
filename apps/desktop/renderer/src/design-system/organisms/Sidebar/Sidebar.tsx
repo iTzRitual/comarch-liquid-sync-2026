@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Avatar } from '../../atoms/Avatar';
 import { Text } from '../../atoms/Text';
 import { Check, Plus, PanelLeftClose } from '../../foundations/icons';
@@ -23,6 +24,7 @@ export interface SidebarProps {
   addLabel: string;
   collapseLabel?: string;
   emptyLabel?: string;
+  footer?: ReactNode;
   className?: string;
 }
 
@@ -41,6 +43,7 @@ export function Sidebar({
   addLabel,
   collapseLabel,
   emptyLabel,
+  footer,
   className,
 }: SidebarProps) {
   return (
@@ -103,6 +106,7 @@ export function Sidebar({
         <Plus className="h-4 w-4" aria-hidden="true" />
         {addLabel}
       </button>
+      {footer}
     </aside>
   );
 }

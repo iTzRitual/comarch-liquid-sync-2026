@@ -25,6 +25,22 @@ export {
   X,
   PanelLeftClose,
   PanelLeftOpen,
+  Store,
+  Trash2,
+  FileText,
+  GitCommit,
+  GitMerge,
+  History,
+  UploadCloud,
+  DownloadCloud,
+  RotateCcw,
+  Power,
+  Cloud,
+  Eye,
+  FileWarning,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  CheckCircle2,
 } from 'lucide-react';
 
 export type { LucideIcon } from 'lucide-react';

@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Tree: Story = {
+  args: { name: 'components', type: 'folder' },
   render: () => (
     <div>
       <FileTreeRow type="folder" name="components" expanded />
