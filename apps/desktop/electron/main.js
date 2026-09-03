@@ -25,6 +25,37 @@ let controller = null;
 let mainWindow = null;
 let tray = null;
 
+async function readFileTree(dir, budget = { remaining: 5000 }) {
+  if (!dir || budget.remaining <= 0) return [];
+  let entries;
+  try {
+    entries = await fsPromises.readdir(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+
+  entries.sort((a, b) => {
+    if (a.isDirectory() !== b.isDirectory()) return a.isDirectory() ? -1 : 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  const nodes = [];
+  for (const entry of entries) {
+    if (budget.remaining <= 0) break;
+    if (entry.name === '.git' || entry.isSymbolicLink()) continue;
+    budget.remaining -= 1;
+    if (entry.isDirectory()) {
+      nodes.push({
+        name: entry.name,
+        children: await readFileTree(path.join(dir, entry.name), budget),
+      });
+    } else if (entry.isFile()) {
+      nodes.push({ name: entry.name });
+    }
+  }
+  return nodes;
+}
+
 async function getController() {
   if (!controller) {
     const { connectController } = await import('@liquidflow/core');
@@ -134,6 +165,7 @@ function registerIpc(ctrl) {
     'templates.current': () => ctrl.getCurrentTemplate(),
 
     'sync.mismatches': () => ctrl.getMismatches(),
+    'sync.fileTree': async () => readFileTree(await ctrl.currentFolder()),
     'sync.command': (data) => ctrl.runCommand(data),
     'sync.previewConflict': async (data) => {
       const p = await ctrl.previewConflict(data && data.file, data && data.type);

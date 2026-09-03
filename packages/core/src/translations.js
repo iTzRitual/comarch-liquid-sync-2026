@@ -323,6 +323,10 @@ const pl = {
   RestoreVersionDesc: 'Pliki wrócą do wybranej wersji i zostaną wysłane do sklepu.',
   Restore: 'Przywróć',
   NoEntries: 'Brak wpisów.',
+  Activity: 'Aktywność',
+  CollapseSidebar: 'Zwiń panel boczny',
+  ExpandSidebar: 'Rozwiń panel boczny',
+  ResizeSidebar: 'Zmień szerokość panelu bocznego',
   WelcomePickShop: 'Wybierz sklep z listy po lewej, aby rozpocząć synchronizację.',
   WelcomeAddFirst: 'Dodaj swój pierwszy sklep Comarch e-Sklep, aby rozpocząć.',
 
@@ -698,6 +702,10 @@ const en = {
   RestoreVersionDesc: 'Files will revert to the selected version and be sent to the shop.',
   Restore: 'Restore',
   NoEntries: 'No entries.',
+  Activity: 'Activity',
+  CollapseSidebar: 'Collapse sidebar',
+  ExpandSidebar: 'Expand sidebar',
+  ResizeSidebar: 'Resize sidebar',
   WelcomePickShop: 'Pick a shop from the list on the left to start syncing.',
   WelcomeAddFirst: 'Add your first Comarch e-Sklep store to get started.',
 

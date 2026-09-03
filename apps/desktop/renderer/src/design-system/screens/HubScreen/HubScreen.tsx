@@ -47,6 +47,7 @@ export interface HubScreenProps {
   defaultSidebarCollapsed?: boolean;
   /** localStorage key the rail width is remembered under; omit to keep it in-memory. */
   sidebarStorageKey?: string;
+  progressSlot?: React.ReactNode;
   conflictsSlot?: React.ReactNode;
   gitSlot?: React.ReactNode;
   onSelectShop?: (shop: SidebarShop) => void;
@@ -77,6 +78,7 @@ export function HubScreen({
   labels,
   defaultSidebarCollapsed = false,
   sidebarStorageKey,
+  progressSlot,
   conflictsSlot,
   gitSlot,
   onSelectShop,
@@ -132,6 +134,7 @@ export function HubScreen({
           onOpenShop={onOpenShop}
           onRefresh={onRefresh}
         />
+        {progressSlot}
 
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <section className="flex w-72 shrink-0 flex-col overflow-hidden border-r border-border" aria-label={labels.files}>

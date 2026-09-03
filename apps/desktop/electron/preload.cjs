@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('api', {
 
   // synchronization
   getMismatches: () => invoke('sync.mismatches'),
+  getFileTree: () => invoke('sync.fileTree'),
   runCommand: (data) => invoke('sync.command', data),
   previewConflict: (data) => invoke('sync.previewConflict', data),
   getLog: (sinceId) => invoke('log.history', sinceId),

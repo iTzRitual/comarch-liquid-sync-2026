@@ -7,10 +7,13 @@ import Sidebar from './components/Sidebar.jsx';
 import ShopForm from './components/ShopForm.jsx';
 import ShopExport from './components/ShopExport.jsx';
 import ShopImport from './components/ShopImport.jsx';
-import TemplateList from './components/TemplateList.jsx';
 import TemplateUnlock from './components/TemplateUnlock.jsx';
-import SyncView from './components/SyncView.jsx';
 import EmptyState from './components/EmptyState.jsx';
+import {
+  HubAppScreen,
+  OnboardingAppScreen,
+  SelectTemplateAppScreen,
+} from './components/AppScreens.jsx';
 
 // Exported so Storybook (the design gallery) can inject a mock context without
 // bootstrapping the whole app through window.api.
@@ -104,29 +107,50 @@ export default function App() {
 
   return (
     <AppCtx.Provider value={ctx}>
-      <div className="flex h-screen flex-col overflow-hidden bg-background">
-        <TopBar />
-        <div className="flex flex-1 overflow-hidden">
-          <Sidebar />
-          <main className="flex-1 overflow-hidden">
-            <MainContent />
-          </main>
-        </div>
-      </div>
+      <AppLayout />
       <Toaster />
     </AppCtx.Provider>
+  );
+}
+
+function AppLayout() {
+  const { route } = useApp();
+  const modern = route.view === 'templates' || route.view === 'sync'
+    || (route.view === 'shopForm' && !route.editing);
+
+  if (modern) {
+    return (
+      <div className="relative h-screen overflow-hidden">
+        <div className="drag-region pointer-events-none absolute left-0 top-0 z-50 h-10 w-80" aria-hidden="true" />
+        <MainContent />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
+      <TopBar />
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar />
+        <main className="flex-1 overflow-hidden">
+          <MainContent />
+        </main>
+      </div>
+    </div>
   );
 }
 
 function MainContent() {
   const { route } = useApp();
   switch (route.view) {
-    case 'shopForm': return <ShopForm editing={route.editing} />;
+    case 'shopForm': return route.editing
+      ? <ShopForm editing={route.editing} />
+      : <OnboardingAppScreen />;
     case 'shopExport': return <ShopExport />;
     case 'shopImport': return <ShopImport />;
-    case 'templates': return <TemplateList />;
+    case 'templates': return <SelectTemplateAppScreen />;
     case 'unlock': return <TemplateUnlock template={route.template} />;
-    case 'sync': return <SyncView />;
+    case 'sync': return <HubAppScreen />;
     case 'welcome': return <EmptyState />;
     default: return <EmptyState loading />;
   }
