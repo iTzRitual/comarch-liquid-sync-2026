@@ -1,23 +1,30 @@
-import React from 'react';
-import Onboarding from './Onboarding.jsx';
-import { MockApp } from '../stories/mock.jsx';
+import React from "react";
+import Onboarding from "./Onboarding.jsx";
+import { MockApp } from "../stories/mock.jsx";
 
 export default {
-  title: 'Screens/Onboarding',
-  component: Onboarding,
-  parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story, c) => (
-      <MockApp ctx={c.parameters.ctx || {}}>
-        <div style={{ height: '100vh' }}>
-          <Story />
-        </div>
-      </MockApp>
-    ),
-  ],
+    title: "Screens/Onboarding",
+    component: Onboarding,
+    parameters: { layout: "fullscreen" },
+    decorators: [
+        (Story, c) => (
+            <MockApp ctx={c.parameters.ctx || {}}>
+                <div style={{ height: "100vh" }}>
+                    <Story />
+                </div>
+            </MockApp>
+        ),
+    ],
 };
 
 // First run — no shops.
-export const FirstRun = {
-  parameters: { ctx: { shops: [], currentShop: null, currentTemplate: null, version: '0.9.150' } },
+export const Default = {
+    parameters: {
+        ctx: {
+            shops: [],
+            currentShop: null,
+            currentTemplate: null,
+            version: "0.9.150",
+        },
+    },
 };
