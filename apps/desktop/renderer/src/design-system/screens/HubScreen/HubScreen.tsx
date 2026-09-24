@@ -15,6 +15,11 @@ export interface HubScreenLabels {
   collapseSidebar: string;
   expandSidebar: string;
   resizeSidebar: string;
+  /** Resize-handle tooltip: click-to-toggle line (open/collapsed), shortcut chip, drag line. */
+  collapseHint?: string;
+  expandHint?: string;
+  collapseShortcut?: string;
+  resizeHint?: string;
   emptyShops?: string;
   id: string;
   ok: string;
@@ -101,6 +106,10 @@ export function HubScreen({
       sidebarResizing={resizing}
       onSidebarResizeStart={beginResize}
       resizeHandleLabel={labels.resizeSidebar}
+      collapseHint={labels.collapseHint}
+      expandHint={labels.expandHint}
+      collapseShortcut={labels.collapseShortcut}
+      resizeHint={labels.resizeHint}
       sidebar={
         <Sidebar
           shops={shops}
@@ -119,7 +128,7 @@ export function HubScreen({
         />
       }
     >
-      <ContentSurface>
+      <ContentSurface flushLeft={!collapsed}>
         <SyncHeader
           templateName={templateName}
           templateId={templateId}
